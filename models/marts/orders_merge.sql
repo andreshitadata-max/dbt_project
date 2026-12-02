@@ -3,18 +3,15 @@
         materialized='incremental',
         unique_key='order_id',
         incremental_strategy='merge'
+        
     )
 }}
 
-with cte as (
-    select * from {{ source('raw', 'orders') }}
-)
-
-select O_ID as order_id,
+select o_id as order_id,
     cust_id as customer_id,
     status,
-    order_date,
-    from cte
+    order_date
+    from {{ source('raw', 'orders') }}
 
 {% if is_incremental() %}
 where order_date >= (
