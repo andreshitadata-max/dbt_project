@@ -1,15 +1,14 @@
 {{
     config(
         materialized='incremental',
-        incremental_strategy='merge',
-        unique_key='o_id',
-        on_schema_change='append_new_columns'
+        unique_key='order_id',
+        incremental_strategy='merge'
+        
     )
 }}
 
-select
-    o_id,  --as order_id,
-    cust_id,  --as customer_id,
+select o_id as order_id,
+    cust_id as customer_id,
     status,
     order_date
     from {{ source('raw', 'orders') }}
