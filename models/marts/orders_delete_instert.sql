@@ -18,4 +18,3 @@ where order_date >= (
     from {{ this }}
     )
 {% endif %}
-
