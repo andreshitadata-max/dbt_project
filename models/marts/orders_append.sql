@@ -1,17 +1,19 @@
 {{
     config(
         materialized='incremental',
-        incremental_strategy='delete+insert'    
+        incremental_strategy='append'    
     )
 }}
 
-select
-    o_id       as order_id,
-    cust_id    as customer_id,
+with cte as (
+    select * from {{ source('raw', 'orders') }}
+)
+
+select o_id as order_id,
+    cust_id as customer_id,
     status,
     order_date
-    from {{ source('raw', 'orders') }}
-
+from cte
 {% if is_incremental() %}
 where order_date >= (
     select coalesce(max(order_date), '1900-01-01'::timestamp)
